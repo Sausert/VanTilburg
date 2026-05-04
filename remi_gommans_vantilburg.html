@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remi Gommans — Teamcoördinator Service</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --blue-deep:   #0B3D5E;
+  --blue-mid:    #1565A0;
+  --blue-bright: #1A88C9;
+  --blue-sky:    #7DD3FA;
+  --blue-pale:   #EBF5FC;
+  --blue-ultra:  #F0F8FF;
+  --teal:        #0891B2;
+  --white:       #FFFFFF;
+  --off:         #F7FAFC;
+  --ink:         #0D1F2D;
+  --body:        #3A5068;
+  --muted:       #7A96AA;
+  --rule:        #D4E6F1;
+  --rule-light:  #EAF3FA;
+  --green:       #059669;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--off);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--blue-pale); }
+::-webkit-scrollbar-thumb { background: var(--blue-bright); border-radius: 3px; }
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: 68px;
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 56px;
+  box-shadow: 0 2px 16px rgba(11,61,94,.06);
+}
+
+.nav-logo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--blue-deep);
+  cursor: pointer;
+  letter-spacing: -.02em;
+}
+.nav-logo span {
+  color: var(--blue-bright);
+  font-weight: 300;
+}
+.nav-logo sup {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  vertical-align: super;
+  margin-left: 4px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: all .2s;
+}
+.nav-links a:hover {
+  color: var(--blue-mid);
+  background: var(--blue-pale);
+}
+.nav-links a.active {
+  color: var(--white);
+  background: var(--blue-mid);
+}
+
+/* ═══════════════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════════════ */
+.page { display: none; min-height: 100vh; padding-top: 68px; animation: fadeUp .5s ease both; }
+.page.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════ */
+.page-header {
+  background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 60%, var(--blue-bright) 100%);
+  padding: 72px 56px 60px;
+  position: relative;
+  overflow: hidden;
+}
+.page-header::before {
+  content: '';
+  position: absolute;
+  right: -80px; top: -80px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+.page-header::after {
+  content: '';
+  position: absolute;
+  right: 120px; bottom: -100px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(125,211,250,.08);
+}
+.page-header-inner { max-width: 1140px; margin: 0 auto; position: relative; z-index: 1; }
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--blue-sky);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 20px; height: 2px;
+  background: var(--blue-sky);
+  border-radius: 1px;
+}
+
+.page-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(36px, 4.5vw, 58px);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin-bottom: 16px;
+}
+.page-title span { color: var(--blue-sky); font-style: italic; font-weight: 400; }
+
+.page-sub {
+  font-size: 16px;
+  color: rgba(255,255,255,.7);
+  font-weight: 300;
+  max-width: 520px;
+}
+
+.inner { max-width: 1140px; margin: 0 auto; padding: 72px 56px; }
+
+/* Cards */
+.card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 36px;
+  transition: all .25s;
+}
+.card:hover {
+  border-color: var(--blue-sky);
+  box-shadow: 0 12px 40px rgba(21,101,160,.1);
+  transform: translateY(-3px);
+}
+
+/* Section label */
+.sec-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.sec-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: var(--rule);
+}
+
+footer {
+  background: var(--blue-deep);
+  padding: 36px 56px;
+  text-align: center;
+}
+footer p {
+  font-size: 13px;
+  color: rgba(255,255,255,.4);
+  letter-spacing: .04em;
+}
+footer span { color: var(--blue-sky); }
+
+/* ═══════════════════════════════════════════
+   ① OVER MIJ
+═══════════════════════════════════════════ */
+.hero {
+  background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 55%, var(--blue-bright) 100%);
+  min-height: calc(100vh - 68px);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative circles */
+.hero::before {
+  content: '';
+  position: absolute;
+  right: -5%; top: -10%;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: 8%; bottom: -15%;
+  width: 380px; height: 380px;
+  border-radius: 50%;
+  background: rgba(125,211,250,.07);
+  pointer-events: none;
+}
+
+/* Floating grid lines */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.hero-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 80px 56px;
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 80px;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--blue-sky);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px; height: 2px;
+  background: var(--blue-sky);
+  border-radius: 1px;
+}
+
+.hero-name {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(48px, 5.5vw, 80px);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.0;
+  letter-spacing: -.02em;
+  margin-bottom: 6px;
+}
+.hero-name em {
+  color: var(--blue-sky);
+  font-weight: 400;
+  font-style: italic;
+  display: block;
+}
+
+.hero-role {
+  font-size: 15px;
+  color: rgba(255,255,255,.65);
+  font-weight: 300;
+  margin-bottom: 36px;
+  letter-spacing: .02em;
+}
+
+.hero-divider {
+  width: 48px; height: 3px;
+  background: var(--blue-sky);
+  border-radius: 2px;
+  margin-bottom: 32px;
+}
+
+.hero-bio {
+  font-size: 16px;
+  color: rgba(255,255,255,.8);
+  line-height: 1.85;
+  max-width: 560px;
+  font-weight: 300;
+}
+.hero-bio strong {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 32px;
+}
+.hero-chip {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--blue-sky);
+  background: rgba(125,211,250,.12);
+  border: 1px solid rgba(125,211,250,.25);
+  padding: 6px 14px;
+  border-radius: 20px;
+  transition: all .2s;
+}
+.hero-chip:hover {
+  background: rgba(125,211,250,.22);
+}
+
+/* Info card on hero */
+.info-card {
+  background: rgba(255,255,255,.97);
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  border-top: 4px solid var(--blue-bright);
+}
+
+.info-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule-light);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.info-row:first-child { padding-top: 0; }
+.info-row:last-child { border-bottom: none; padding-bottom: 0; }
+.info-key {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+}
+.info-val {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.info-val a {
+  color: var(--blue-mid);
+  text-decoration: none;
+}
+.info-val a:hover { color: var(--blue-bright); }
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,.35);
+  font-size: 9px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  animation: bob 2.4s ease-in-out infinite;
+  z-index: 2;
+}
+.scroll-hint::after {
+  content: '';
+  width: 1px; height: 36px;
+  background: linear-gradient(to bottom, rgba(125,211,250,.5), transparent);
+}
+@keyframes bob {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(7px); }
+}
+
+/* Work strip */
+.work-strip {
+  background: var(--white);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 56px;
+}
+.work-strip-inner { max-width: 1140px; margin: 0 auto; }
+
+.jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.job-cell {
+  background: var(--white);
+  padding: 24px 28px;
+  transition: all .2s;
+  position: relative;
+}
+.job-cell::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--blue-bright);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s;
+}
+.job-cell:hover { background: var(--blue-ultra); }
+.job-cell:hover::before { transform: scaleX(1); }
+
+.job-period {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+  margin-bottom: 6px;
+}
+.job-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 3px;
+  line-height: 1.3;
+}
+.job-company {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ═══════════════════════════════════════════
+   ② OPLEIDINGEN
+═══════════════════════════════════════════ */
+.tl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 36px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 10px; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--blue-bright), var(--rule) 85%, transparent);
+  border-radius: 1px;
+}
+
+.tl-item {
+  position: relative;
+  padding-bottom: 44px;
+  opacity: 0;
+  transform: translateX(-16px);
+  animation: slideIn .5s ease forwards;
+}
+.tl-item:nth-child(1) { animation-delay: .08s; }
+.tl-item:nth-child(2) { animation-delay: .18s; }
+.tl-item:last-child { padding-bottom: 0; }
+
+@keyframes slideIn {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.tl-dot {
+  position: absolute;
+  left: -40px; top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--blue-bright);
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 3px var(--blue-pale);
+}
+
+.tl-year {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+  margin-bottom: 6px;
+}
+.tl-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 3px;
+  line-height: 1.3;
+}
+.tl-org {
+  font-size: 13px;
+  color: var(--blue-mid);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+.tl-desc {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.75;
+}
+.tl-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--blue-mid);
+  background: var(--blue-pale);
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-top: 10px;
+}
+
+/* Cert cards */
+.cert-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.cert-item {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  transition: all .2s;
+}
+.cert-item:hover {
+  border-color: var(--blue-sky);
+  box-shadow: 0 4px 20px rgba(21,101,160,.08);
+}
+.cert-year-badge {
+  background: var(--blue-pale);
+  color: var(--blue-mid);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  letter-spacing: .04em;
+}
+.cert-info { flex: 1; }
+.cert-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.cert-org {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cert-check {
+  color: var(--green);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════
+   ③ COMPETENTIES
+═══════════════════════════════════════════ */
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  margin-bottom: 64px;
+}
+
+.comp-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+  transition: all .3s;
+}
+.comp-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue-mid), var(--blue-sky));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s ease;
+}
+.comp-card:hover::after { transform: scaleX(1); }
+.comp-card:hover {
+  border-color: var(--rule);
+  box-shadow: 0 16px 48px rgba(21,101,160,.12);
+  transform: translateY(-4px);
+}
+
+.comp-icon {
+  width: 48px; height: 48px;
+  background: var(--blue-pale);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+.comp-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.comp-desc {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.8;
+}
+
+/* Skill bars */
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+.skills-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--blue-pale);
+}
+.skill-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+.skill-row:last-child { border-bottom: none; }
+.skill-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.skill-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.skill-lvl  { font-size: 11px; color: var(--blue-bright); font-weight: 600; }
+.bar-track {
+  height: 4px;
+  background: var(--blue-pale);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue-mid), var(--blue-sky));
+  border-radius: 2px;
+  animation: grow 1.2s ease both;
+}
+@keyframes grow { from { width: 0 !important; } }
+
+/* ═══════════════════════════════════════════
+   ④ MOTIVATIE
+═══════════════════════════════════════════ */
+.letter-wrap {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.letter-aside {
+  position: sticky;
+  top: 88px;
+}
+
+.aside-monogram {
+  font-family: 'Libre Baskerville', serif;
+  font-weight: 700;
+  line-height: .9;
+  margin-bottom: 24px;
+}
+.aside-monogram .r {
+  font-size: 100px;
+  color: var(--blue-bright);
+  display: block;
+}
+.aside-monogram .g {
+  font-size: 100px;
+  color: var(--rule);
+  display: block;
+}
+
+.aside-meta {
+  border-top: 2px solid var(--blue-pale);
+  padding-top: 20px;
+}
+.meta-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+.meta-item:last-child { border-bottom: none; }
+.meta-key {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+  margin-bottom: 3px;
+}
+.meta-val {
+  font-size: 13px;
+  color: var(--body);
+  line-height: 1.5;
+}
+
+/* Letter card */
+.letter-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  border-top: 5px solid var(--blue-mid);
+  padding: 56px;
+  box-shadow: 0 4px 32px rgba(21,101,160,.06);
+}
+
+.letter-subject {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--blue-bright);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 44px;
+}
+
+.letter-salutation {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 32px;
+}
+
+.letter-p {
+  font-size: 16px;
+  color: var(--body);
+  line-height: 1.9;
+  margin-bottom: 24px;
+  font-weight: 300;
+}
+.letter-p strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.letter-callout {
+  background: var(--blue-ultra);
+  border-left: 4px solid var(--blue-mid);
+  border-radius: 0 8px 8px 0;
+  padding: 22px 28px;
+  margin: 32px 0;
+}
+.letter-callout p {
+  font-size: 15px;
+  color: var(--blue-deep);
+  line-height: 1.75;
+  font-weight: 400;
+}
+.letter-callout .star { color: var(--blue-bright); font-weight: 700; }
+
+.letter-closing {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+.letter-closing p {
+  font-size: 15px;
+  color: var(--body);
+  margin-bottom: 28px;
+  font-weight: 300;
+}
+.letter-sig {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--blue-mid);
+  margin-bottom: 4px;
+}
+.letter-sig-detail {
+  font-size: 13px;
+  color: var(--muted);
+}
+.letter-annex {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule-light);
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 860px) {
+  nav { padding: 0 20px; }
+  .nav-links a { padding: 7px 10px; font-size: 11px; }
+  .hero-inner { grid-template-columns: 1fr; padding: 56px 20px 60px; }
+  .info-card { display: none; }
+  .page-header { padding: 56px 20px 44px; }
+  .inner { padding: 48px 20px; }
+  .work-strip { padding: 40px 20px; }
+  .tl-grid { grid-template-columns: 1fr; gap: 40px; }
+  .skills-grid { grid-template-columns: 1fr; gap: 36px; }
+  .letter-wrap { grid-template-columns: 1fr; }
+  .letter-aside { position: static; }
+  .letter-card { padding: 32px 24px; }
+  footer { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <div class="nav-logo" onclick="show('over-mij')">Remi <span>Gommans</span><sup>cv</sup></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="show('over-mij')"   id="n-over-mij"    class="active">Over mij</a></li>
+    <li><a href="#" onclick="show('opleidingen')" id="n-opleidingen"           >Opleidingen</a></li>
+    <li><a href="#" onclick="show('competenties')"id="n-competenties"          >Competenties</a></li>
+    <li><a href="#" onclick="show('motivatie')"   id="n-motivatie"             >Motivatie</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════
+     ① OVER MIJ
+══════════════════════════════════ -->
+<div id="over-mij" class="page active">
+
+  <section class="hero">
+    <div class="hero-grid"></div>
+
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">Teamcoördinator Service</div>
+        <div class="hero-name">
+          Remi<br><em>Gommans</em>
+        </div>
+        <div class="hero-role">QESH Specialist · Coach & Teamspil · Papa van twee</div>
+        <div class="hero-divider"></div>
+        <p class="hero-bio">
+          Gedreven coördinator die <strong>overzicht houdt</strong>, klanten ontzorgt en een team naar zijn beste versie begeleidt. Ik ben <strong>de schakel tussen klant, techniek en team</strong> — precies de rol die Van Tilburg zoekt. Met een achtergrond in kwaliteitsmanagement, coaching en informatica breng ik structuur, rust en energie mee.
+        </p>
+        <p class="hero-bio" style="margin-top:14px;">
+          Mijn grootste trots: een <strong>QMS volledig van nul opgebouwd</strong> — van architectuur tot borging, toegankelijk voor iedere medewerker en klant. Dat is de mentaliteit waarmee ik ook naar de rol van Teamcoördinator Service kijk.
+        </p>
+        <div class="hero-chips">
+          <span class="hero-chip">Coördineren & prioriteren</span>
+          <span class="hero-chip">Klantcontact</span>
+          <span class="hero-chip">Team ±10 collega's</span>
+          <span class="hero-chip">ISO Auditor</span>
+          <span class="hero-chip">Excel & AI</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-key">Woonplaats</span>
+          <span class="info-val">Sevenum</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Telefoon</span>
+          <span class="info-val"><a href="tel:0653624181">06-53624181</a></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">E-mail</span>
+          <span class="info-val"><a href="mailto:Remi.gommans@gmail.com">Remi.gommans@gmail.com</a></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Beschikbaarheid</span>
+          <span class="info-val">32 uur per week</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Geboortedatum</span>
+          <span class="info-val">10 april 1990</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Talen</span>
+          <span class="info-val">Nederlands · Engels</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">Scroll</div>
+  </section>
+
+  <section class="work-strip">
+    <div class="work-strip-inner">
+      <div class="sec-label" style="margin-bottom:28px;">Werkervaring</div>
+      <div class="jobs-grid">
+        <div class="job-cell">
+          <div class="job-period">2022 – heden</div>
+          <div class="job-title">QESH Coördinator</div>
+          <div class="job-company">GEODIS — Venlo</div>
+        </div>
+        <div class="job-cell">
+          <div class="job-period">2021 – 2022</div>
+          <div class="job-title">Warehouse Planner</div>
+          <div class="job-company">GEODIS — Venlo</div>
+        </div>
+        <div class="job-cell">
+          <div class="job-period">2020 – 2021</div>
+          <div class="job-title">Representative Planning & Customer Service</div>
+          <div class="job-company">GEODIS — Venlo</div>
+        </div>
+        <div class="job-cell">
+          <div class="job-period">2019 – 2020</div>
+          <div class="job-title">Vaktrainer</div>
+          <div class="job-company">Majorel — Venlo</div>
+        </div>
+        <div class="job-cell">
+          <div class="job-period">2016 – 2019</div>
+          <div class="job-title">Customer Service Representative</div>
+          <div class="job-company">Majorel — Venlo</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 <span>Remi Gommans</span> · Sevenum · 06-53624181 · Remi.gommans@gmail.com</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     ② OPLEIDINGEN
+══════════════════════════════════ -->
+<div id="opleidingen" class="page">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="eyebrow">Academische & professionele vorming</div>
+      <h1 class="page-title">Opleidingen &amp; <span>Certificaten</span></h1>
+      <p class="page-sub">Een brede academische basis, aangevuld met gerichte vakopleidingen in kwaliteit, veiligheid en auditing.</p>
+    </div>
+  </div>
+
+  <div class="inner">
+    <div class="tl-grid">
+
+      <div>
+        <div class="sec-label">Opleidingen</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2011 – 2016</div>
+            <div class="tl-title">Literatuurwetenschap / Politicologie / Informatica</div>
+            <div class="tl-org">Universiteit Utrecht</div>
+            <p class="tl-desc">Brede academische opleiding die analytisch denken, communicatieve vaardigheid en technisch inzicht combineert. De informaticacomponent vormt een stevige basis voor data-gedreven werken en het begrijpen van digitale processen.</p>
+            <span class="tl-tag">HBO+ / WO</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2003 – 2010</div>
+            <div class="tl-title">Gymnasium</div>
+            <div class="tl-org">Peelland College Deurne</div>
+            <p class="tl-desc">Volledige gymnasiumopleiding met klassieke talen, exacte vakken en brede maatschappelijke vorming.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">Certificaten</div>
+        <div class="cert-grid">
+          <div class="cert-item">
+            <div class="cert-year-badge">2025</div>
+            <div class="cert-info">
+              <div class="cert-name">Full Stack Developer</div>
+              <div class="cert-org">NHA</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2025</div>
+            <div class="cert-info">
+              <div class="cert-name">VCA Vol</div>
+              <div class="cert-org">VCA Nederland</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2024</div>
+            <div class="cert-info">
+              <div class="cert-name">Interne Auditor</div>
+              <div class="cert-org">DNV</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2023</div>
+            <div class="cert-info">
+              <div class="cert-name">Preventiemedewerker</div>
+              <div class="cert-org">NiBHV</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2022</div>
+            <div class="cert-info">
+              <div class="cert-name">ISO 9001 / 14001 / 45001</div>
+              <div class="cert-org">ESQ</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2022</div>
+            <div class="cert-info">
+              <div class="cert-name">Dangerous Goods Advisor IATA</div>
+              <div class="cert-org">Evofenedex</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2022</div>
+            <div class="cert-info">
+              <div class="cert-name">Coach Beeldschermwerk</div>
+              <div class="cert-org">Buro Fysieke Arbeid</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2021</div>
+            <div class="cert-info">
+              <div class="cert-name">Veiligheidsadviseur ADR</div>
+              <div class="cert-org">Evofenedex</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2020</div>
+            <div class="cert-info">
+              <div class="cert-name">Basisopleiding Declarant</div>
+              <div class="cert-org">Hippocampus</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-year-badge">2020</div>
+            <div class="cert-info">
+              <div class="cert-name">BHV</div>
+              <div class="cert-org">CST</div>
+            </div>
+            <div class="cert-check">✓</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <span>Remi Gommans</span> · Sevenum · 06-53624181 · Remi.gommans@gmail.com</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     ③ COMPETENTIES
+══════════════════════════════════ -->
+<div id="competenties" class="page">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="eyebrow">Wat ik meebreng</div>
+      <h1 class="page-title">Competenties &amp; <span>Vaardigheden</span></h1>
+      <p class="page-sub">De combinatie van coördinatie, coaching en technische interesse maakt mij de schakel tussen klant, techniek en team.</p>
+    </div>
+  </div>
+
+  <div class="inner">
+    <div class="sec-label">Kerncompetenties</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-icon">🎯</div>
+        <div class="comp-title">Coördineren & Prioriteren</div>
+        <p class="comp-desc">Ik houd overzicht over binnenkomende storingen en servicevragen, stel prioriteiten, wijs taken toe aan de juiste collega's en bewaak de voortgang — ook als de druk hoog is.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">📞</div>
+        <div class="comp-title">Klantcontact & Schakelen</div>
+        <p class="comp-desc">Jaren ervaring als aanspreekpunt voor klanten en stakeholders. Ik luister goed, communiceer helder en zorg voor tijdige terugkoppeling — ook bij complexe situaties.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">🤝</div>
+        <div class="comp-title">Coachen & Begeleiden</div>
+        <p class="comp-desc">Mensen begeleiden naar hun beste versie geeft mij energie. Ik train nieuwe medewerkers vanaf dag één en pas mijn aanpak aan op de persoon en situatie.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">🏗️</div>
+        <div class="comp-title">Systemen bouwen</div>
+        <p class="comp-desc">QMS bij GEODIS volledig van nul opgebouwd — van architectuur tot implementatie en borging. Ik weet hoe je informatiestromen organiseert zodat ze écht werken voor de mensen die ze gebruiken.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">📊</div>
+        <div class="comp-title">Data & Procesoptimalisatie</div>
+        <p class="comp-desc">Gevorderd Excel-gebruiker die storingsdata analyseert en vertaalt naar verbeterkansen. Actief bezig met AI-toepassingen voor efficiëntere rapportage en procesoptimalisatie.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">🔍</div>
+        <div class="comp-title">Auditing & Kwaliteit</div>
+        <p class="comp-desc">Gecertificeerd intern auditor (DNV). Ervaren in ISO 9001, 14001 en 45001. Ik stel scherpe rapportages op en signaleer risico's voordat ze escaleren.</p>
+      </div>
+    </div>
+
+    <div class="sec-label">Vaardigheidsniveaus</div>
+    <div class="skills-grid">
+      <div>
+        <div class="skills-group-title">Professionele vaardigheden</div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Coördineren & plannen</span><span class="skill-lvl">Expert</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Klantcontact & schakelen</span><span class="skill-lvl">Expert</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">QMS bouwen & beheren</span><span class="skill-lvl">Expert</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Coachen & trainen</span><span class="skill-lvl">Gevorderd</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Auditing (ISO 9001/14001/45001)</span><span class="skill-lvl">Gevorderd</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Procesverbetering</span><span class="skill-lvl">Gevorderd</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="skills-group-title">Digitale vaardigheden</div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Microsoft Excel</span><span class="skill-lvl">Expert</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">AI-toepassingen</span><span class="skill-lvl">Expert</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Data-analyse & rapportage</span><span class="skill-lvl">Gevorderd</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">SAP</span><span class="skill-lvl">Gevorderd</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span class="skill-name">Planningssystemen</span><span class="skill-lvl">Gevorderd</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <span>Remi Gommans</span> · Sevenum · 06-53624181 · Remi.gommans@gmail.com</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     ④ MOTIVATIE
+══════════════════════════════════ -->
+<div id="motivatie" class="page">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="eyebrow">Van Tilburg Energie Design</div>
+      <h1 class="page-title">Motivatie<span>brief</span></h1>
+      <p class="page-sub">Sollicitatie voor de functie van Teamcoördinator Service (32–40 uur per week).</p>
+    </div>
+  </div>
+
+  <div class="inner">
+    <div class="letter-wrap">
+
+      <div class="letter-aside">
+        <div class="aside-monogram">
+          <span class="r">R</span>
+          <span class="g">G</span>
+        </div>
+        <div class="aside-meta">
+          <div class="meta-item">
+            <div class="meta-key">Datum</div>
+            <div class="meta-val">Mei 2026</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Aan</div>
+            <div class="meta-val">Malou Bruil / Linda Lucassen<br>Van Tilburg Energie Design<br>Horst</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Functie</div>
+            <div class="meta-val">Teamcoördinator Service</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Uren</div>
+            <div class="meta-val">32–40 uur per week</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Contact</div>
+            <div class="meta-val">personeel@vantilburgbv.nl</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="letter-card">
+        <div class="letter-subject">Betreft: Sollicitatie — Teamcoördinator Service</div>
+
+        <div class="letter-salutation">Geachte mevrouw Bruil, mevrouw Lucassen,</div>
+
+        <p class="letter-p">
+          "Ben jij dé schakel tussen klant, techniek en jouw serviceteam?" — die openingszin trof mij direct. Want dat is precies wie ik ben. Iemand die overzicht houdt, prioriteiten stelt, de juiste mensen inzet en zorgt dat klanten tijdig en naar tevredenheid worden geholpen. Met veel plezier solliciteer ik op de functie van <strong>Teamcoördinator Service bij Van Tilburg Energie Design</strong>.
+        </p>
+
+        <div class="letter-callout">
+          <p><span class="star">★&nbsp;</span>Mijn grootste prestatie: het QMS bij GEODIS volledig van nul opgebouwd. Van architectuur tot implementatie — zodat elke medewerker en klant altijd toegang heeft tot actuele procedures en instructies. Dat is de aanpak waarmee ik ook naar uw serviceorganisatie kijk.</p>
+        </div>
+
+        <p class="letter-p">
+          In mijn huidige rol als QESH Coördinator coördineer ik dagelijks organisatiebrede processen: binnenkomende meldingen opvangen, prioriteiten stellen, de juiste specialist inzetten en de voortgang bewaken. Ik train nieuwe medewerkers vanaf dag één en verzorg toolboxen en kwaliteitstrainingen. Het coachen van een team van circa 10 collega's spreekt mij dan ook direct aan — dat is wat ik doe en waar ik energie van krijg.
+        </p>
+
+        <p class="letter-p">
+          Wat mij verder onderscheidt: mijn <strong>gevorderde kennis van Excel en AI-toepassingen</strong>. Ik analyseer data praktisch en vertaal die naar verbeterkansen — precies wat u vraagt als het gaat om het analyseren van storingsdata en adviseren over verbeterkansen richting de contractbeheerder.
+        </p>
+
+        <p class="letter-p">
+          Van Tilburg spreekt mij aan omdat jullie méér zijn dan een technisch bedrijf. Een familiebedrijf met aandacht voor gezondheid, vitaliteit en maatschappelijke betrokkenheid — dat past bij wie ik ben. Gemotiveerd, gezellig en betrokken, op het werk én thuis als <strong>papa van twee</strong>. 
+        </p>
+
+        <p class="letter-p">
+          Ik verheug me op een kennismaking — of een dagje meelopen om te zien of we op één lijn zitten.
+        </p>
+
+        <div class="letter-closing">
+          <p>Met vriendelijke groet,</p>
+          <div class="letter-sig">Remi Gommans</div>
+          <div class="letter-sig-detail">06-53624181 · Remi.gommans@gmail.com · Sevenum</div>
+        </div>
+
+        
+
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <span>Remi Gommans</span> · Sevenum · 06-53624181 · Remi.gommans@gmail.com</p>
+  </footer>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const n = document.getElementById('n-' + id);
+  if (n) n.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return false;
+}
+document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>
